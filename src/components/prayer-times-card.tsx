@@ -1,5 +1,5 @@
 "use client";
-
+// Developed by Walid Amr Khayal
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -11,9 +11,8 @@ import {
 import { prayerTimes, type Prayer } from "@/lib/prayer-times";
 import { Clock, Sunrise, Sunset, Bell, MoonStar, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, parse, subMinutes, isSameMinute } from "date-fns";
+import { format, parse, subMinutes, isSameMinute, formatISO } from "date-fns";
 import { ar } from "date-fns/locale";
-import { useToast } from "@/hooks/use-toast";
 
 const prayerIcons: { [key: string]: React.ElementType } = {
   Fajr: MoonStar,
@@ -44,34 +43,61 @@ export function PrayerTimesCard() {
     null
   );
   const [currentTime, setCurrentTime] = useState(new Date());
-  const { toast } = useToast();
-  const [sentNotifications, setSentNotifications] = useState<string[]>([]);
+
+  // Helper to get sent notifications from localStorage
+  const getSentNotifications = (): string[] => {
+    if (typeof window === 'undefined') return [];
+    const sent = localStorage.getItem("sentPrayerNotifications");
+    return sent ? JSON.parse(sent) : [];
+  };
+
+  // Helper to add a sent notification to localStorage
+  const addSentNotification = (key: string) => {
+    if (typeof window === 'undefined') return;
+    const sent = getSentNotifications();
+    sent.push(key);
+    localStorage.setItem("sentPrayerNotifications", JSON.stringify(sent));
+  };
+  
+  // Helper to clear notifications for a new day
+  const clearOldNotifications = () => {
+    if (typeof window === 'undefined') return;
+    const todayKey = format(new Date(), "yyyy-MM-dd");
+    const lastCleared = localStorage.getItem("notificationsClearedDate");
+    if (lastCleared !== todayKey) {
+        localStorage.removeItem("sentPrayerNotifications");
+        localStorage.setItem("notificationsClearedDate", todayKey);
+    }
+  }
+
 
   useEffect(() => {
+    // Set initial time and clear old notifications on mount
+    setCurrentTime(new Date());
+    clearOldNotifications();
+
     const timer = setInterval(() => {
       setCurrentTime(new Date());
-    }, 1000 * 30); // Check every 30 seconds for notifications
+    }, 1000 * 30); // Check every 30 seconds
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
-    const calculateNextPrayer = () => {
-      const now = currentTime;
+    const calculateNextPrayerAndNotify = () => {
+      const now = new Date();
       const today = new Date();
       const prayerDateObjects = prayerTimes.map((prayer) => ({
         ...prayer,
         date: parse(prayer.time, "HH:mm", today),
       }));
 
+      // Find next prayer
       let nextPrayerIndex = prayerDateObjects.findIndex(
         (prayer) => prayer.date > now && prayer.name !== "الشروق"
       );
-
-      // If no next prayer today, it's Fajr tomorrow
       if (nextPrayerIndex === -1) {
-        nextPrayerIndex = 0; // Fajr
+        nextPrayerIndex = 0; // Fajr tomorrow
       }
-
       setNextPrayerInfo({
         prayer: prayerTimes[nextPrayerIndex],
         index: nextPrayerIndex,
@@ -85,7 +111,9 @@ export function PrayerTimesCard() {
 
             const prayerTime = prayer.date;
             const notificationTime = subMinutes(prayerTime, 2);
+            // Unique key for today's prayer notification
             const notificationKey = `${prayer.name}-${format(prayerTime, "yyyy-MM-dd")}`;
+            const sentNotifications = getSentNotifications();
 
             if (isSameMinute(now, notificationTime) && !sentNotifications.includes(notificationKey)) {
               new Notification("تذكير الصلاة", {
@@ -93,25 +121,19 @@ export function PrayerTimesCard() {
                 icon: "/icons/icon-192x192.png",
                 dir: "rtl",
                 lang: "ar",
+                tag: notificationKey, // Use tag to prevent duplicate notifications if logic runs multiple times
               });
-              setSentNotifications(prev => [...prev, notificationKey]);
+              addSentNotification(notificationKey);
             }
           });
         }
       }
     };
 
-    calculateNextPrayer();
-    const minuteTimer = setInterval(calculateNextPrayer, 1000 * 60); // Update display every minute
+    calculateNextPrayerAndNotify(); // Run on mount and when time changes
+    const minuteTimer = setInterval(calculateNextPrayerAndNotify, 1000 * 60); // Re-calculate display every minute
     return () => clearInterval(minuteTimer);
-  }, [currentTime, sentNotifications]);
 
-  // Reset sent notifications at the beginning of a new day
-  useEffect(() => {
-      const now = new Date();
-      if (now.getHours() === 0 && now.getMinutes() === 0) {
-          setSentNotifications([]);
-      }
   }, [currentTime]);
 
 
