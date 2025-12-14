@@ -1,17 +1,18 @@
 "use server";
 
 import { suggestDua } from "@/ai/flows/suggest-dua";
+import { generateAdhanAudio, GenerateAdhanAudioInput } from "@/ai/flows/generate-adhan-audio";
 
-interface FormState {
+interface SuggestDuaFormState {
   prompt: string;
   suggestion: string | null;
   error: string | null;
 }
 
 export async function suggestDuaAction(
-  prevState: FormState,
+  prevState: SuggestDuaFormState,
   formData: FormData
-): Promise<FormState> {
+): Promise<SuggestDuaFormState> {
   const prompt = formData.get("prompt");
 
   if (typeof prompt !== "string" || prompt.length < 3) {
@@ -37,4 +38,29 @@ export async function suggestDuaAction(
       error: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
     };
   }
+}
+
+interface GenerateAdhanAudioState {
+    audioDataUri: string | null;
+    error: string | null;
+    muezzin: string;
+}
+
+
+export async function generateAdhanAudioAction(input: GenerateAdhanAudioInput): Promise<GenerateAdhanAudioState> {
+    try {
+        const result = await generateAdhanAudio(input);
+        return {
+            audioDataUri: result.audioDataUri,
+            error: null,
+            muezzin: input.muezzin,
+        };
+    } catch (e) {
+        console.error(e);
+        return {
+            audioDataUri: null,
+            error: "حدث خطأ أثناء إنشاء الصوت. يرجى المحاولة مرة أخرى.",
+            muezzin: input.muezzin,
+        };
+    }
 }
