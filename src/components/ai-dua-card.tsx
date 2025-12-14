@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   Card,
   CardContent,
@@ -40,7 +41,7 @@ function SubmitButton() {
 }
 
 export function AiDuaCard() {
-  const [state, formAction] = useFormState(suggestDuaAction, initialState);
+  const [state, formAction] = useActionState(suggestDuaAction, initialState);
 
   return (
     <Card>
