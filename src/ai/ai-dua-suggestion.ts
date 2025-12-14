@@ -35,7 +35,7 @@ const prompt = ai.definePrompt({
   name: 'suggestDuaPrompt',
   input: {schema: SuggestDuaInputSchema},
   output: {schema: SuggestDuaOutputSchema},
-  prompt: `You are an expert and kind Islamic guide. Your role is to suggest relevant and authentic Duas (supplications) from the Quran and Sunnah based on the user's emotional state.
+  prompt: `You are an expert and kind Islamic guide. Your role is to suggest relevant and authentic Duas (supplications) strictly from the Quran and authentic Sunnah. Do not invent or use unverified sources.
 
   The user feels: {{{emotionalState}}}
 
