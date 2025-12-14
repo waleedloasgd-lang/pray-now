@@ -11,8 +11,9 @@ import {
 import { prayerTimes, type Prayer } from "@/lib/prayer-times";
 import { Clock, Sunrise, Sunset, Bell, MoonStar, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, parse } from "date-fns";
-import { ar } from 'date-fns/locale';
+import { format, parse, subMinutes, isSameMinute } from "date-fns";
+import { ar } from "date-fns/locale";
+import { useToast } from "@/hooks/use-toast";
 
 const prayerIcons: { [key: string]: React.ElementType } = {
   Fajr: MoonStar,
@@ -24,8 +25,13 @@ const prayerIcons: { [key: string]: React.ElementType } = {
 };
 
 const formatTo12Hour = (time: string) => {
+  try {
     const date = parse(time, "HH:mm", new Date());
     return format(date, "hh:mm a", { locale: ar });
+  } catch (error) {
+    console.error("Invalid time format:", time);
+    return "وقت غير صالح";
+  }
 };
 
 type NextPrayerInfo = {
@@ -34,11 +40,23 @@ type NextPrayerInfo = {
 };
 
 export function PrayerTimesCard() {
-  const [nextPrayerInfo, setNextPrayerInfo] = useState<NextPrayerInfo | null>(null);
+  const [nextPrayerInfo, setNextPrayerInfo] = useState<NextPrayerInfo | null>(
+    null
+  );
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const { toast } = useToast();
+  const [sentNotifications, setSentNotifications] = useState<string[]>([]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000 * 30); // Check every 30 seconds for notifications
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const calculateNextPrayer = () => {
-      const now = new Date();
+      const now = currentTime;
       const today = new Date();
       const prayerDateObjects = prayerTimes.map((prayer) => ({
         ...prayer,
@@ -46,22 +64,57 @@ export function PrayerTimesCard() {
       }));
 
       let nextPrayerIndex = prayerDateObjects.findIndex(
-        (prayer) => prayer.date > now && prayer.name !== 'الشروق'
+        (prayer) => prayer.date > now && prayer.name !== "الشروق"
       );
-      
+
       // If no next prayer today, it's Fajr tomorrow
       if (nextPrayerIndex === -1) {
         nextPrayerIndex = 0; // Fajr
       }
-      
-      setNextPrayerInfo({ prayer: prayerTimes[nextPrayerIndex], index: nextPrayerIndex });
+
+      setNextPrayerInfo({
+        prayer: prayerTimes[nextPrayerIndex],
+        index: nextPrayerIndex,
+      });
+
+      // Handle Notifications
+      if (typeof window !== "undefined" && "Notification" in window) {
+        if (Notification.permission === "granted") {
+          prayerDateObjects.forEach((prayer) => {
+            if (prayer.name === "الشروق") return;
+
+            const prayerTime = prayer.date;
+            const notificationTime = subMinutes(prayerTime, 2);
+            const notificationKey = `${prayer.name}-${format(prayerTime, "yyyy-MM-dd")}`;
+
+            if (isSameMinute(now, notificationTime) && !sentNotifications.includes(notificationKey)) {
+              new Notification("تذكير الصلاة", {
+                body: `صلاة ${prayer.name} بعد دقيقتين.`,
+                icon: "/icons/icon-192x192.png",
+                dir: "rtl",
+                lang: "ar",
+              });
+              setSentNotifications(prev => [...prev, notificationKey]);
+            }
+          });
+        }
+      }
     };
-    
+
     calculateNextPrayer();
-    const timer = setInterval(calculateNextPrayer, 1000 * 60); // Update every minute
-    return () => clearInterval(timer);
-  }, []);
-  
+    const minuteTimer = setInterval(calculateNextPrayer, 1000 * 60); // Update display every minute
+    return () => clearInterval(minuteTimer);
+  }, [currentTime, sentNotifications]);
+
+  // Reset sent notifications at the beginning of a new day
+  useEffect(() => {
+      const now = new Date();
+      if (now.getHours() === 0 && now.getMinutes() === 0) {
+          setSentNotifications([]);
+      }
+  }, [currentTime]);
+
+
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -70,15 +123,20 @@ export function PrayerTimesCard() {
           أوقات الصلاة (القاهرة)
         </CardTitle>
         <CardDescription>
-          {nextPrayerInfo ? `الصلاة التالية: ${nextPrayerInfo.prayer.name} الساعة ${formatTo12Hour(nextPrayerInfo.prayer.time)}` : "جاري حساب وقت الصلاة..."}
+          {nextPrayerInfo
+            ? `الصلاة التالية: ${
+                nextPrayerInfo.prayer.name
+              } الساعة ${formatTo12Hour(nextPrayerInfo.prayer.time)}`
+            : "جاري حساب وقت الصلاة..."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">
         <ul className="space-y-3">
           {prayerTimes.map((prayer, index) => {
-            const isNext = index === nextPrayerInfo?.index && prayer.name !== 'الشروق';
-            const Icon = prayerIcons[prayer.name.replace('ال','')] || Clock;
-            if (prayer.name === 'الشروق') return null;
+            const isNext =
+              index === nextPrayerInfo?.index && prayer.name !== "الشروق";
+            const Icon = prayerIcons[prayer.name.replace("ال", "")] || Clock;
+            if (prayer.name === "الشروق") return null;
             return (
               <li
                 key={prayer.name}
