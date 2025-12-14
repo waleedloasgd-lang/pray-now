@@ -28,7 +28,7 @@ export function DailyDuaCard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpen className="h-5 w-5" />
-            Dua of the Day
+            دعاء اليوم
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -37,11 +37,11 @@ export function DailyDuaCard() {
                 رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
                 </p>
                 <div>
-                    <p className="text-sm font-light text-gray-300 italic">
+                    <p className="text-sm font-light text-gray-300 italic text-right">
                         Rabbana atina fi d-dunya hasanatan wa fi l-akhirati hasanatan wa qina adhaba n-nar.
                     </p>
-                    <p className="text-sm mt-2 text-gray-200">
-                        "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."
+                    <p className="text-sm mt-2 text-gray-200 text-right">
+                        "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار."
                     </p>
                 </div>
             </div>

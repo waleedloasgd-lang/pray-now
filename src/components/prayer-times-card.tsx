@@ -9,17 +9,17 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { prayerTimes, type Prayer } from "@/lib/prayer-times";
-import { Clock, Sunrise, Sunset, Bell, MoonStar } from "lucide-react";
+import { Clock, Sunrise, Sunset, Bell, MoonStar, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, parse } from "date-fns";
 
 const prayerIcons: { [key: string]: React.ElementType } = {
   Fajr: MoonStar,
   Sunrise: Sunrise,
-  Dhuhr: Clock,
-  Asr: Clock,
+  Dhuhr: Sun,
+  Asr: Sun,
   Maghrib: Sunset,
-  Isha: Clock,
+  Isha: MoonStar,
 };
 
 export function PrayerTimesCard() {
@@ -45,17 +45,17 @@ export function PrayerTimesCard() {
   const nextPrayer = nextPrayerIndex !== -1 ? prayerDateObjects[nextPrayerIndex] : prayerDateObjects[0];
 
   const timeToNextPrayer = nextPrayer ? format(nextPrayer.date, "HH:mm") : "N/A";
-  const nextPrayerName = nextPrayer ? nextPrayer.name : "Fajr";
+  const nextPrayerName = nextPrayer ? nextPrayer.name : "الفجر";
   
   return (
     <Card className="flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5 text-primary" />
-          Prayer Times
+          أوقات الصلاة
         </CardTitle>
         <CardDescription>
-          Next prayer: {nextPrayerName} at {timeToNextPrayer}
+          الصلاة التالية: {nextPrayerName} الساعة {timeToNextPrayer}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">

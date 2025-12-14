@@ -26,13 +26,13 @@ function SubmitButton() {
     <Button type="submit" disabled={pending}>
       {pending ? (
         <>
-          <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-          Thinking...
+          <Sparkles className="ml-2 h-4 w-4 animate-spin" />
+          جار التفكير...
         </>
       ) : (
         <>
-          <Send className="mr-2 h-4 w-4" />
-          Suggest a Dua
+          <Send className="ml-2 h-4 w-4" />
+          اقترح دعاء
         </>
       )}
     </Button>
@@ -48,19 +48,19 @@ export function AiDuaCard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bot className="h-5 w-5 text-primary" />
-            AI Dua Suggester
+            مساعد الدعاء الذكي
           </CardTitle>
           <CardDescription>
-            Describe your feelings, and our AI will suggest a relevant Dua.
+            صف شعورك، وسيقترح عليك الذكاء الاصطناعي دعاءً مناسبًا.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Textarea
             name="prompt"
-            placeholder="e.g., 'I am feeling anxious about my exams' or 'I am grateful for a wonderful day'"
+            placeholder="مثال: 'أشعر بالقلق بشأن امتحاناتي' أو 'أنا ممتن لهذا اليوم الرائع'"
             rows={3}
             required
-            aria-label="Describe your feelings"
+            aria-label="صف شعورك"
           />
           {state.error && (
             <p className="text-sm text-destructive">{state.error}</p>

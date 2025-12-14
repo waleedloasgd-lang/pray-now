@@ -31,7 +31,6 @@ export function QiblaCard() {
   };
 
   const requestPermission = async () => {
-    // iOS 13+ requires explicit permission for DeviceOrientationEvent
     if (
       typeof (DeviceOrientationEvent as any).requestPermission === "function"
     ) {
@@ -45,8 +44,8 @@ export function QiblaCard() {
         } else {
           setPermissionState("denied");
           toast({
-            title: "Permission Denied",
-            description: "Compass access is needed to show the Qibla direction.",
+            title: "تم رفض الإذن",
+            description: "نحتاج للوصول إلى البوصلة لتحديد اتجاه القبلة.",
             variant: "destructive",
           });
         }
@@ -55,7 +54,6 @@ export function QiblaCard() {
         setPermissionState("denied");
       }
     } else {
-      // For other browsers, permission is usually granted by default or handled by browser settings
       setPermissionState("granted");
       window.addEventListener("deviceorientation", handleOrientation);
     }
@@ -67,30 +65,29 @@ export function QiblaCard() {
     };
   }, []);
 
-  const qiblaDirection = 120; // Mock Qibla direction (degrees from North)
+  const qiblaDirection = 120; // Mock Qibla direction
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CompassIcon className="h-5 w-5 text-primary" />
-          Qibla Direction
+          اتجاه القبلة
         </CardTitle>
-        <CardDescription>Find the direction to the Kaaba.</CardDescription>
+        <CardDescription>تحديد الاتجاه إلى الكعبة المشرفة.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-4 text-center h-full min-h-[250px]">
         {permissionState === "prompt" && (
           <div className="flex flex-col items-center gap-4">
             <p className="text-muted-foreground">
-              Allow access to your device's compass to find the Qibla.
+              الرجاء السماح بالوصول إلى بوصلة جهازك لتحديد اتجاه القبلة.
             </p>
-            <Button onClick={requestPermission}>Activate Compass</Button>
+            <Button onClick={requestPermission}>تفعيل البوصلة</Button>
           </div>
         )}
         {permissionState === "denied" && (
           <p className="text-destructive">
-            Compass access was denied. Please enable it in your browser
-            settings.
+            تم رفض الوصول إلى البوصلة. الرجاء تفعيلها من إعدادات المتصفح.
           </p>
         )}
         {permissionState === "granted" && (
@@ -100,20 +97,20 @@ export function QiblaCard() {
                 className="relative w-40 h-40 rounded-full bg-secondary/50 border-4 border-primary/20 flex items-center justify-center transition-transform duration-500"
                 style={{ transform: `rotate(${-heading}deg)` }}
               >
-                <div className="absolute top-0 -mt-2 text-xs font-bold text-primary">N</div>
-                <div className="absolute bottom-0 -mb-2 text-xs font-bold">S</div>
-                <div className="absolute left-0 -ml-2 text-xs font-bold">W</div>
-                <div className="absolute right-0 -mr-2 text-xs font-bold">E</div>
+                <div className="absolute top-0 -mt-2 text-xs font-bold text-primary">ش</div>
+                <div className="absolute bottom-0 -mb-2 text-xs font-bold">ج</div>
+                <div className="absolute left-0 -ml-2 text-xs font-bold">غ</div>
+                <div className="absolute right-0 -mr-2 text-xs font-bold">ق</div>
                 <Navigation
                   className="w-12 h-12 text-primary transition-transform duration-500 fill-primary"
                   style={{ transform: `rotate(${qiblaDirection}deg)` }}
                 />
               </div>
             ) : (
-              <p className="text-muted-foreground">Calibrating compass...</p>
+              <p className="text-muted-foreground">جاري معايرة البوصلة...</p>
             )}
             <p className="text-sm text-muted-foreground">
-              Point the top of your device towards the Kaaba icon.
+              وجّه الجزء العلوي من جهازك باتجاه أيقونة الكعبة.
             </p>
           </>
         )}

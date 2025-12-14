@@ -4,10 +4,10 @@ export type Prayer = {
 };
 
 export const prayerTimes: Prayer[] = [
-  { name: "Fajr", time: "04:30" },
-  { name: "Sunrise", time: "06:05" },
-  { name: "Dhuhr", time: "12:45" },
-  { name: "Asr", time: "16:20" },
-  { name: "Maghrib", time: "19:25" },
-  { name: "Isha", time: "20:55" },
+  { name: "الفجر", time: "04:30" },
+  { name: "الشروق", time: "06:05" },
+  { name: "الظهر", time: "12:45" },
+  { name: "العصر", time: "16:20" },
+  { name: "المغرب", time: "19:25" },
+  { name: "العشاء", time: "20:55" },
 ];

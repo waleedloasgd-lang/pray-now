@@ -23,11 +23,9 @@ export function SettingsCard() {
   const { toast } = useToast();
 
   const handlePlaySound = () => {
-    // In a real app, this would use Tone.js or another audio library
-    // to play the selected Adhan sound.
     toast({
-      title: "Feature in development",
-      description: "Audio playback for Adhan sounds will be added soon!",
+      title: "الميزة قيد التطوير",
+      description: "سيتم إضافة تشغيل الصوت للأذان قريبًا!",
     });
   };
 
@@ -36,30 +34,30 @@ export function SettingsCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Settings className="h-5 w-5 text-primary" />
-          Settings
+          الإعدادات
         </CardTitle>
-        <CardDescription>Customize your app experience.</CardDescription>
+        <CardDescription>قم بتخصيص تجربتك في التطبيق.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="adhan-sound">Adhan Sound</Label>
+          <Label htmlFor="adhan-sound">صوت الأذان</Label>
           <div className="flex items-center gap-2">
             <Select defaultValue="makkah">
               <SelectTrigger id="adhan-sound" className="flex-grow">
-                <SelectValue placeholder="Select Adhan" />
+                <SelectValue placeholder="اختر الأذان" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="makkah">Adhan of Makkah</SelectItem>
-                <SelectItem value="madinah">Adhan of Madinah</SelectItem>
-                <SelectItem value="egypt">Adhan of Egypt</SelectItem>
-                <SelectItem value="fajr">Fajr Adhan (Mishary Rashid)</SelectItem>
+                <SelectItem value="makkah">أذان مكة</SelectItem>
+                <SelectItem value="madinah">أذان المدينة</SelectItem>
+                <SelectItem value="egypt">أذان مصر</SelectItem>
+                <SelectItem value="fajr">أذان الفجر (مشاري راشد)</SelectItem>
               </SelectContent>
             </Select>
             <Button
               variant="outline"
               size="icon"
               onClick={handlePlaySound}
-              aria-label="Play sample sound"
+              aria-label="تشغيل عينة صوتية"
             >
               <Volume2 className="h-4 w-4" />
             </Button>

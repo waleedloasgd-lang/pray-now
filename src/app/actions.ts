@@ -18,7 +18,7 @@ export async function suggestDuaAction(
     return {
       prompt: prompt?.toString() || "",
       suggestion: null,
-      error: "Please enter a few words describing your feelings.",
+      error: "الرجاء إدخال بضع كلمات تصف شعورك.",
     };
   }
 
@@ -34,7 +34,7 @@ export async function suggestDuaAction(
     return {
       prompt,
       suggestion: null,
-      error: "An unexpected error occurred. Please try again.",
+      error: "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
     };
   }
 }

@@ -8,20 +8,20 @@ export async function suggestDua(prompt: string): Promise<string> {
   await new Promise(resolve => setTimeout(resolve, 1500));
 
   if (!prompt || prompt.trim().length < 3) {
-    return "Please describe your feelings or situation more, and I can suggest a fitting Dua for you.";
+    return "الرجاء وصف شعورك أو حالتك بشكل أفضل، وسأقترح لك دعاءً مناسبًا.";
   }
 
   const lowerCasePrompt = prompt.toLowerCase();
   
-  if (lowerCasePrompt.includes("sad") || lowerCasePrompt.includes("grief")) {
-    return "For sadness, you might recite: 'Allahumma inni a'udhu bika minal-hammi wal-hazan...' (O Allah, I seek refuge in You from anxiety and sorrow...). This Dua seeks strength and relief from distress.";
+  if (lowerCasePrompt.includes("sad") || lowerCasePrompt.includes("grief") || lowerCasePrompt.includes("حزين")) {
+    return "للحزن، يمكنك أن تقول: 'اللهم إني أعوذ بك من الهم والحزن...' هذا الدعاء يطلب القوة والفرج من الكرب.";
   }
-  if (lowerCasePrompt.includes("thankful") || lowerCasePrompt.includes("grateful")) {
-    return "To express gratitude, you can say: 'Alhamdulillahilladhi bi ni'matihi tatimmus-salihat' (Praise is to Allah, by Whose grace good deeds are completed). It is a beautiful way to thank Allah for His blessings.";
+  if (lowerCasePrompt.includes("thankful") || lowerCasePrompt.includes("grateful") || lowerCasePrompt.includes("ممتن")) {
+    return "للتعبير عن الامتنان، يمكنك أن تقول: 'الحمد لله الذي بنعمته تتم الصالحات'. إنها طريقة جميلة لشكر الله على نعمه.";
   }
-  if (lowerCasePrompt.includes("worried") || lowerCasePrompt.includes("anxious")) {
-    return "For anxiety, consider this Dua: 'HasbiyAllahu la ilaha illa Huwa, 'alayhi tawakkaltu wa Huwa Rabbul- 'Arshil-'Azim' (Allah is sufficient for me. There is none worthy of worship but Him. I have placed my trust in Him, He is Lord of the Majestic Throne).";
+  if (lowerCasePrompt.includes("worried") || lowerCasePrompt.includes("anxious") || lowerCasePrompt.includes("قلق")) {
+    return "للقلق، فكر في هذا الدعاء: 'حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم'.";
   }
 
-  return "A powerful and comprehensive Dua is: 'Rabbana atina fi d-dunya hasanatan wa fi l-akhirati hasanatan wa qina adhaba n-nar' (Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire).";
+  return "دعاء قوي وشامل هو: 'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار'.";
 }
