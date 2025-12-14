@@ -40,17 +40,19 @@ export function SettingsCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="adhan-sound">صوت الأذان</Label>
+          <Label htmlFor="adhan-sound">صوت المؤذن</Label>
           <div className="flex items-center gap-2">
-            <Select defaultValue="makkah">
+            <Select defaultValue="mishary-rashed">
               <SelectTrigger id="adhan-sound" className="flex-grow">
-                <SelectValue placeholder="اختر الأذان" />
+                <SelectValue placeholder="اختر المؤذن" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="makkah">أذان مكة</SelectItem>
-                <SelectItem value="madinah">أذان المدينة</SelectItem>
+                <SelectItem value="mishary-rashed">مشاري راشد العفاسي</SelectItem>
+                <SelectItem value="abdul-basit">عبد الباسط عبد الصمد</SelectItem>
+                <SelectItem value="makkah">أذان الحرم المكي</SelectItem>
+                <SelectItem value="madinah">أذان الحرم المدني</SelectItem>
+                <SelectItem value="al-aqsa">أذان المسجد الأقصى</SelectItem>
                 <SelectItem value="egypt">أذان مصر</SelectItem>
-                <SelectItem value="fajr">أذان الفجر (مشاري راشد)</SelectItem>
               </SelectContent>
             </Select>
             <Button

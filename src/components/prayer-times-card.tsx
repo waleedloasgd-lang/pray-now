@@ -12,6 +12,7 @@ import { prayerTimes, type Prayer } from "@/lib/prayer-times";
 import { Clock, Sunrise, Sunset, Bell, MoonStar, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, parse } from "date-fns";
+import { ar } from 'date-fns/locale';
 
 const prayerIcons: { [key: string]: React.ElementType } = {
   Fajr: MoonStar,
@@ -20,6 +21,11 @@ const prayerIcons: { [key: string]: React.ElementType } = {
   Asr: Sun,
   Maghrib: Sunset,
   Isha: MoonStar,
+};
+
+const formatTo12Hour = (time: string) => {
+    const date = parse(time, "HH:mm", new Date());
+    return format(date, "hh:mm a", { locale: ar });
 };
 
 export function PrayerTimesCard() {
@@ -39,12 +45,12 @@ export function PrayerTimesCard() {
   }));
 
   const nextPrayerIndex = prayerDateObjects.findIndex(
-    (prayer) => prayer.date > now
+    (prayer) => prayer.date > now && prayer.name !== 'الشروق'
   );
   
   const nextPrayer = nextPrayerIndex !== -1 ? prayerDateObjects[nextPrayerIndex] : prayerDateObjects[0];
 
-  const timeToNextPrayer = nextPrayer ? format(nextPrayer.date, "HH:mm") : "N/A";
+  const timeToNextPrayer = nextPrayer ? formatTo12Hour(nextPrayer.time) : "N/A";
   const nextPrayerName = nextPrayer ? nextPrayer.name : "الفجر";
   
   return (
@@ -52,7 +58,7 @@ export function PrayerTimesCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5 text-primary" />
-          أوقات الصلاة
+          أوقات الصلاة (القاهرة)
         </CardTitle>
         <CardDescription>
           الصلاة التالية: {nextPrayerName} الساعة {timeToNextPrayer}
@@ -61,8 +67,9 @@ export function PrayerTimesCard() {
       <CardContent className="flex-grow">
         <ul className="space-y-3">
           {prayerTimes.map((prayer, index) => {
-            const isNext = prayer.name === nextPrayer?.name;
-            const Icon = prayerIcons[prayer.name] || Clock;
+            const isNext = prayer.name === nextPrayer?.name && prayer.name !== 'الشروق';
+            const Icon = prayerIcons[prayer.name.replace('ال','')] || Clock;
+            if (prayer.name === 'الشروق') return null;
             return (
               <li
                 key={prayer.name}
@@ -95,7 +102,7 @@ export function PrayerTimesCard() {
                     isNext ? "text-primary font-bold" : "text-muted-foreground"
                   )}
                 >
-                  {prayer.time}
+                  {formatTo12Hour(prayer.time)}
                 </span>
               </li>
             );

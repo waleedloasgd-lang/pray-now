@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: "صلاتي",
   description: "رفيقك اليومي لأوقات الصلاة، الأدعية، واتجاه القبلة.",
+  manifest: "/manifest.json",
+  themeColor: "#2A3A6A",
 };
 
 export default function RootLayout({
@@ -21,6 +23,10 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="صلاتي" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
       <body className="font-body antialiased">
         {children}
