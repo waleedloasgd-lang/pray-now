@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "صلاتي",
   description: "رفيقك اليومي لأوقات الصلاة، الأدعية، واتجاه القبلة.",
   manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
   themeColor: "#2A3A6A",
 };
 
