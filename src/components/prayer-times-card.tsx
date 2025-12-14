@@ -28,30 +28,39 @@ const formatTo12Hour = (time: string) => {
     return format(date, "hh:mm a", { locale: ar });
 };
 
+type NextPrayerInfo = {
+  prayer: Prayer;
+  index: number;
+};
+
 export function PrayerTimesCard() {
-  const [now, setNow] = useState(new Date());
+  const [nextPrayerInfo, setNextPrayerInfo] = useState<NextPrayerInfo | null>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date());
-    }, 1000 * 60); // Update every minute
+    const calculateNextPrayer = () => {
+      const now = new Date();
+      const today = new Date();
+      const prayerDateObjects = prayerTimes.map((prayer) => ({
+        ...prayer,
+        date: parse(prayer.time, "HH:mm", today),
+      }));
+
+      let nextPrayerIndex = prayerDateObjects.findIndex(
+        (prayer) => prayer.date > now && prayer.name !== 'الشروق'
+      );
+      
+      // If no next prayer today, it's Fajr tomorrow
+      if (nextPrayerIndex === -1) {
+        nextPrayerIndex = 0; // Fajr
+      }
+      
+      setNextPrayerInfo({ prayer: prayerTimes[nextPrayerIndex], index: nextPrayerIndex });
+    };
+    
+    calculateNextPrayer();
+    const timer = setInterval(calculateNextPrayer, 1000 * 60); // Update every minute
     return () => clearInterval(timer);
   }, []);
-
-  const today = new Date();
-  const prayerDateObjects = prayerTimes.map((prayer) => ({
-    ...prayer,
-    date: parse(prayer.time, "HH:mm", today),
-  }));
-
-  const nextPrayerIndex = prayerDateObjects.findIndex(
-    (prayer) => prayer.date > now && prayer.name !== 'الشروق'
-  );
-  
-  const nextPrayer = nextPrayerIndex !== -1 ? prayerDateObjects[nextPrayerIndex] : prayerDateObjects[0];
-
-  const timeToNextPrayer = nextPrayer ? formatTo12Hour(nextPrayer.time) : "N/A";
-  const nextPrayerName = nextPrayer ? nextPrayer.name : "الفجر";
   
   return (
     <Card className="flex flex-col">
@@ -61,13 +70,13 @@ export function PrayerTimesCard() {
           أوقات الصلاة (القاهرة)
         </CardTitle>
         <CardDescription>
-          الصلاة التالية: {nextPrayerName} الساعة {timeToNextPrayer}
+          {nextPrayerInfo ? `الصلاة التالية: ${nextPrayerInfo.prayer.name} الساعة ${formatTo12Hour(nextPrayerInfo.prayer.time)}` : "جاري حساب وقت الصلاة..."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">
         <ul className="space-y-3">
           {prayerTimes.map((prayer, index) => {
-            const isNext = prayer.name === nextPrayer?.name && prayer.name !== 'الشروق';
+            const isNext = index === nextPrayerInfo?.index && prayer.name !== 'الشروق';
             const Icon = prayerIcons[prayer.name.replace('ال','')] || Clock;
             if (prayer.name === 'الشروق') return null;
             return (
