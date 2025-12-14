@@ -67,8 +67,11 @@ export function AiDuaCard() {
             <p className="text-sm text-destructive">{state.error}</p>
           )}
           {state.suggestion && (
-            <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
-              <p className="text-foreground">{state.suggestion}</p>
+            <div className="p-4 bg-primary/10 rounded-lg border border-primary/20 space-y-3">
+              <p className="text-lg font-bold text-primary">{state.suggestion.reason}</p>
+              <p className="text-xl font-headline" lang="ar" dir="rtl">{state.suggestion.duaText}</p>
+              <p className="text-sm italic text-muted-foreground">{state.suggestion.duaTransliteration}</p>
+              <p className="text-sm">{state.suggestion.duaMeaning}</p>
             </div>
           )}
         </CardContent>

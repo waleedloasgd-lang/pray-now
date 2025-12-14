@@ -19,14 +19,15 @@ const SuggestDuaInputSchema = z.object({
 export type SuggestDuaInput = z.infer<typeof SuggestDuaInputSchema>;
 
 const SuggestDuaOutputSchema = z.object({
-  duaText: z.string().describe('The suggested Dua text.'),
-  duaMeaning: z.string().describe('The meaning of the suggested Dua.'),
-  duaTransliteration: z.string().describe('The transliteration of the suggested Dua.'),
-  reason: z.string().describe('The reason why this Dua is suggested.'),
+  duaText: z.string().describe('The suggested Dua text in Arabic.'),
+  duaMeaning: z.string().describe('The meaning of the suggested Dua in Arabic.'),
+  duaTransliteration: z.string().describe('The transliteration of the suggested Dua in English letters.'),
+  reason: z.string().describe('The reason why this Dua is suggested, in Arabic.'),
 });
 export type SuggestDuaOutput = z.infer<typeof SuggestDuaOutputSchema>;
 
 export async function suggestDua(input: SuggestDuaInput): Promise<SuggestDuaOutput> {
+  // We are calling the flow directly.
   return suggestDuaFlow(input);
 }
 
@@ -34,15 +35,16 @@ const prompt = ai.definePrompt({
   name: 'suggestDuaPrompt',
   input: {schema: SuggestDuaInputSchema},
   output: {schema: SuggestDuaOutputSchema},
-  prompt: `You are a knowledgeable Islamic guide who suggests relevant Duas (supplications) based on the user's current context.
+  prompt: `You are an expert and kind Islamic guide. Your role is to suggest relevant and authentic Duas (supplications) from the Quran and Sunnah based on the user's emotional state.
 
-  Suggest a Dua based on the following information:
+  The user feels: {{{emotionalState}}}
 
-  Current Time: {{{currentTime}}}
-  Current Date: {{{currentDate}}}
-  Emotional State: {{{emotionalState}}}
+  Based on this feeling, please suggest a suitable Dua. Your response must be in the structured format defined.
 
-  Provide the Dua text, its meaning, its transliteration, and the reason for suggesting it.
+  - The 'duaText' should be the authentic Arabic text of the Dua.
+  - The 'duaTransliteration' should be a clear English transliteration.
+  - The 'duaMeaning' should be an easy-to-understand Arabic translation or explanation.
+  - The 'reason' should be a short, compassionate explanation in Arabic for why this specific Dua is recommended for the user's situation.
   `,
 });
 
@@ -53,7 +55,13 @@ const suggestDuaFlow = ai.defineFlow(
     outputSchema: SuggestDuaOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({
+        // We only really need the emotional state for the prompt.
+        // The other fields are kept for potential future use.
+        emotionalState: input.emotionalState,
+        currentDate: input.currentDate,
+        currentTime: input.currentTime,
+    });
     return output!;
   }
 );

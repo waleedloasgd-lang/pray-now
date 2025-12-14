@@ -1,5 +1,6 @@
-// This is a mock AI flow to simulate GenAI functionality.
-// In a real application, this would interact with a GenAI model.
+// This file is no longer used for the main AI logic, 
+// as it has been replaced by the more advanced src/ai/ai-dua-suggestion.ts.
+// It is kept here as a fallback or for reference purposes.
 
 export async function suggestDua(prompt: string): Promise<string> {
   console.log(`AI received prompt: "${prompt}"`);

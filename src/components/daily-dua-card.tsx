@@ -1,16 +1,33 @@
+
+"use client";
+
 import Image from "next/image";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { BookOpen } from "lucide-react";
+import { dailyDuas } from "@/lib/daily-duas";
+import { useState, useEffect } from "react";
 
 export function DailyDuaCard() {
   const image = PlaceHolderImages.find((img) => img.id === "dua-card-bg");
+  
+  const [randomDua, setRandomDua] = useState({
+    ar: "",
+    transliteration: "",
+    translation: "",
+    source: "",
+  });
+
+  useEffect(() => {
+    // This runs only on the client, after hydration
+    setRandomDua(dailyDuas[Math.floor(Math.random() * dailyDuas.length)]);
+  }, []);
+
 
   return (
     <Card className="relative overflow-hidden flex flex-col justify-end group">
@@ -33,17 +50,26 @@ export function DailyDuaCard() {
         </CardHeader>
         <CardContent>
             <div className="space-y-4">
-                <p className="text-2xl text-right font-headline leading-relaxed" lang="ar" dir="rtl">
-                رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
-                </p>
-                <div>
-                    <p className="text-sm font-light text-gray-300 italic text-right">
-                        Rabbana atina fi d-dunya hasanatan wa fi l-akhirati hasanatan wa qina adhaba n-nar.
+                { randomDua.ar ? (
+                  <>
+                    <p className="text-2xl text-right font-headline leading-relaxed" lang="ar" dir="rtl">
+                      {randomDua.ar}
                     </p>
-                    <p className="text-sm mt-2 text-gray-200 text-right">
-                        "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار."
-                    </p>
-                </div>
+                    <div>
+                        <p className="text-sm font-light text-gray-300 italic text-right">
+                            {randomDua.transliteration}
+                        </p>
+                        <p className="text-sm mt-2 text-gray-200 text-right">
+                           {randomDua.translation}
+                        </p>
+                        <p className="text-xs mt-2 text-gray-400 text-right">
+                           {randomDua.source}
+                        </p>
+                    </div>
+                  </>
+                ) : (
+                  <p>Loading...</p>
+                )}
             </div>
         </CardContent>
       </div>

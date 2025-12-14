@@ -1,11 +1,16 @@
 "use server";
 
-import { suggestDua } from "@/ai/flows/suggest-dua";
+import { suggestDua, SuggestDuaInput } from "@/ai/ai-dua-suggestion";
 import { generateAdhanAudio, GenerateAdhanAudioInput } from "@/ai/flows/generate-adhan-audio";
 
 interface SuggestDuaFormState {
   prompt: string;
-  suggestion: string | null;
+  suggestion: {
+    duaText: string;
+    duaMeaning: string;
+    duaTransliteration: string;
+    reason: string;
+  } | null;
   error: string | null;
 }
 
@@ -24,7 +29,13 @@ export async function suggestDuaAction(
   }
 
   try {
-    const suggestion = await suggestDua(prompt);
+    const input: SuggestDuaInput = {
+        prompt,
+        currentTime: new Date().toLocaleTimeString(),
+        currentDate: new Date().toLocaleDateString(),
+        emotionalState: prompt,
+    };
+    const suggestion = await suggestDua(input);
     return {
       prompt,
       suggestion,
